@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="data:,">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin – Aris Barbershop</title>
+
+  <!-- UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Manrope for sharp UI text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    html, body { font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    h1, h2, h3, h4 { font-weight: 800; letter-spacing: -0.01em; }
+  </style>
+
+  <!-- Firebase v8 -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+  <!-- Your Firebase config (must load before any code that uses firebase/db) -->
+  <script src="firebaseConfig.js"></script>
+
+<script>
+const INDEX_SALT = 'change-this-to-a-random-string';
+
+async function bookingIndexId(date, phoneDigits){
+  const txt = `${date}#${phoneDigits}:${INDEX_SALT}`;
+  const enc = new TextEncoder().encode(txt);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  return `${date}_${hex.slice(0,24)}`;
+}
+</script>
+
+
+</head>
+<body class="bg-gray-950 text-white p-6">
+
+  <!-- Auth UI -->
+  <div id="authGate" class="max-w-md mx-auto bg-gray-900 p-6 rounded-xl shadow-lg">
+    <h2 class="text-2xl mb-4 text-yellow-400">Admin Login</h2>
+    <input type="email" id="email" placeholder="Email"
+           class="w-full p-3 mb-3 rounded bg-gray-800 text-white border border-gray-700"/>
+    <input type="password" id="password" placeholder="Password"
+           class="w-full p-3 mb-4 rounded bg-gray-800 text-white border border-gray-700"/>
+    <button id="loginBtn"
+            class="w-full bg-yellow-500 text-black py-2 rounded hover:bg-yellow-400">
+      Sign In
+    </button>
+    <p id="authErr" class="text-red-400 text-sm mt-3"></p>
+  </div>
+
+  <!-- Admin Panel -->
+<div id="adminPanel" class="hidden max-w-4xl mx-auto mt-10">
+  <div class="flex items-center gap-3">
+    <h2 class="text-2xl text-yellow-400">Bookings</h2>
+    <div class="ml-auto flex items-center gap-3 text-sm">
+      <span id="who" class="text-gray-300"></span>
+      <button id="signOut" class="text-gray-300 hover:text-white underline">Sign out</button>
+    </div>
+  </div>
+
+  <!-- Filters / Actions -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mt-4">
+    <input type="date" id="adminDate"
+           class="w-full p-3 rounded bg-gray-800 text-white border border-gray-700 col-span-2"
+           placeholder="Pick a date (optional)"/>
+    <select id="adminBarber"
+            class="w-full p-3 rounded bg-gray-800 text-white border border-gray-700">
+      <option value="">All barbers</option>
+      <option value="Aris 1">Aris 1</option>
+      <option value="Aris 2">Aris 2</option>
+    </select>
+    <button id="loadBtn"
+            class="w-full bg-yellow-500 text-black py-2 rounded hover:bg-yellow-400">
+      Load Bookings
+    </button>
+  </div>
+
+  <div class="mt-4 flex gap-3">
+    <button id="exportCsv"
+            class="px-3 py-2 bg-gray-800 border border-gray-700 rounded hover:bg-gray-700 text-sm">
+      Export CSV
+    </button>
+    <button id="cleanPast"
+            class="px-3 py-2 bg-gray-800 border border-gray-700 rounded hover:bg-gray-700 text-sm">
+      Clean past bookings
+    </button>
+    <button id="cleanOlder"
+            class="px-3 py-2 bg-gray-800 border border-gray-700 rounded hover:bg-gray-700 text-sm">
+      Clean &gt; 6 months old
+    </button>
+  </div>
+
+  <div id="adminResults" class="mt-6 grid gap-3"></div>
+
+  <!--  SUBJECT TOOLS (only visible when logged in)  -->
+  <section id="subjectTools" class="mt-8 bg-gray-900 border border-gray-800 rounded-lg p-4">
+    <div class="flex items-center gap-3">
+      <h3 class="text-lg font-semibold">Data Requests / Subject Search</h3>
+      <p id="dsHint" class="ml-auto text-xs text-gray-400 hidden">admin only</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+      <input id="dsPhone" type="tel" placeholder="Phone number (digits only)"
+             class="w-full p-3 rounded bg-gray-800 text-white border border-gray-700" />
+      <button id="dsSearch"
+              class="w-full bg-gray-700 text-white py-2 rounded hover:bg-gray-600 disabled:opacity-50" disabled>
+        Find Bookings
+      </button>
+      <button id="dsDeleteAll"
+              class="w-full bg-red-600 text-white py-2 rounded hover:bg-red-500 disabled:opacity-50" disabled>
+        Delete ALL for this phone
+      </button>
+    </div>
+
+    <div id="dsResults" class="mt-3 text-sm text-gray-300"></div>
+  </section>
+</div>
+
+
+  <!-- === Retention: Clean > 6 months old === -->
+  <script>
+  (function(){
+    // Utility: format Date -> "YYYY-MM-DD"
+    function toLocalISO(d){
+      const pad = n => (n < 10 ? '0'+n : ''+n);
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+    function sixMonthsAgoISO(){
+      const d = new Date();
+      d.setMonth(d.getMonth() - 6);
+      return toLocalISO(d);
+    }
+
+    async function cleanOlderThanSixMonths(){
+      if (!confirm('Delete all bookings older than 6 months (and their locks)?')) return;
+
+      const dbx = window.db || firebase.firestore();
+      const cutoff = sixMonthsAgoISO();
+
+      try {
+        const snap = await dbx.collection('bookings')
+          .where('date','<', cutoff)
+          .get();
+
+        if (snap.empty) {
+          alert('No bookings older than 6 months.');
+          return;
+        }
+
+        let batch = dbx.batch();
+        let count = 0;
+        let deleted = 0;
+
+        for (const doc of snap.docs) {
+          const b = doc.data();
+          batch.delete(doc.ref);
+          deleted++;
+
+          if (b.date && b.phone) {
+            const phoneDigits = (phone || '').replace(/\D/g,'');
+            const idxId = await bookingIndexId(date, phoneDigits);
+            tx.delete(db.collection('bookingIndex').doc(idxId));
+          }
+
+          count++;
+          if (count >= 450) {
+            await batch.commit();
+            batch = dbx.batch();
+            count = 0;
+          }
+        }
+
+        if (count > 0) await batch.commit();
+
+        alert(`Deleted ${deleted} old bookings (and related locks).`);
+        if (typeof loadBookings === 'function') loadBookings();
+      } catch (e) {
+        console.error('Failed to clean >6 months old:', e);
+        alert('Failed to clean >6 months old. Check console for details.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('cleanOlder')?.addEventListener('click', cleanOlderThanSixMonths);
+    });
+  })();
+  </script>
+
+  <!-- === Main Admin Logic === -->
+  <script>
+(function(){
+  // ---------- Auth UI ----------
+  const authGate   = document.getElementById('authGate');
+  const adminPanel = document.getElementById('adminPanel');
+  const authErr    = document.getElementById('authErr');
+  const loginBtn   = document.getElementById('loginBtn');
+  const emailEl    = document.getElementById('email');
+  const passEl     = document.getElementById('password');
+  const whoEl      = document.getElementById('who');
+  const signOutBtn = document.getElementById('signOut');
+
+  // Booking UI refs
+  const adminDate   = document.getElementById('adminDate');
+  const adminBarber = document.getElementById('adminBarber');
+  const resultsDiv  = document.getElementById('adminResults');
+  const loadBtn     = document.getElementById('loadBtn');
+  const exportBtn   = document.getElementById('exportCsv');
+  const cleanPast   = document.getElementById('cleanPast');
+
+  // Subject tools refs (now inside admin panel)
+  const subjectTools = document.getElementById('subjectTools');
+  const dsPhone   = document.getElementById('dsPhone');
+  const dsSearch  = document.getElementById('dsSearch');
+  const dsDelete  = document.getElementById('dsDeleteAll');
+  const dsResults = document.getElementById('dsResults');
+
+  const firestore = () => window.db || firebase.firestore();
+
+  // Admin whitelist check: /admins/{uid} exists
+  async function isAdmin(uid){
+    const doc = await firestore().collection('admins').doc(uid).get();
+    return doc.exists;
+  }
+
+  firebase.auth().onAuthStateChanged(async (user) => {
+    // Lock UI by default
+    lockSubjectTools(true);
+
+    if (!user) {
+      adminPanel.classList.add('hidden');
+      authGate.classList.remove('hidden');
+      whoEl.textContent = '';
+      return;
+    }
+    try {
+      const allowed = await isAdmin(user.uid);
+      if (allowed) {
+        authGate.classList.add('hidden');
+        adminPanel.classList.remove('hidden');
+        whoEl.textContent = user.email || user.uid;
+        setupDateLimits();
+        // Unlock subject tools
+        lockSubjectTools(false);
+        wireSubjectTools();
+      } else {
+        authErr.textContent = 'Your account is not authorized for admin access.';
+        await firebase.auth().signOut();
+      }
+    } catch (e) {
+      console.error(e);
+      authErr.textContent = 'Could not verify admin access.';
+      await firebase.auth().signOut();
+    }
+  });
+
+  loginBtn.addEventListener('click', async () => {
+    authErr.textContent = '';
+    const email = (emailEl.value || '').trim();
+    const pass  = passEl.value;
+    if (!email || !pass) { authErr.textContent = 'Enter email and password.'; return; }
+    try {
+      await firebase.auth().signInWithEmailAndPassword(email, pass);
+    } catch (e) {
+      console.error(e);
+      authErr.textContent = e.message || 'Failed to sign in.';
+    }
+  });
+
+  signOutBtn.addEventListener('click', async () => {
+    await firebase.auth().signOut();
+  });
+
+  // ---------- Date helpers ----------
+  const pad = n => (n < 10 ? '0'+n : ''+n);
+  const toLocalISO = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+  function setupDateLimits() {
+    const today   = new Date();
+    const minDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7);
+    const maxDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
+
+    adminDate.min = toLocalISO(minDate);
+    adminDate.max = toLocalISO(maxDate);
+
+    if (!adminDate.value) adminDate.value = toLocalISO(today);
+    if (adminDate.value < adminDate.min) adminDate.value = adminDate.min;
+    if (adminDate.value > adminDate.max) adminDate.value = adminDate.max;
+  }
+
+  // ---------- Small helpers ----------
+  function h(el, attrs={}, html=''){
+    const e = document.createElement(el);
+    Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k, v));
+    e.innerHTML = html;
+    return e;
+  }
+  function toCSV(rows) {
+    if (!rows.length) return '';
+    const headers = Object.keys(rows[0]);
+    const lines = [headers.join(',')].concat(
+      rows.map(r => headers.map(k => `"${(r[k]??'').toString().replace(/"/g,'""')}"`).join(','))
+    );
+    return lines.join('\n');
+  }
+
+  // ---------- Load bookings ----------
+  async function loadBookings(){
+    try {
+      resultsDiv.innerHTML = '<p class="text-gray-400">Loading…</p>';
+
+      let q = firestore().collection('bookings');
+
+      const date   = (adminDate.value || '').trim();
+      const barber = adminBarber.value;
+
+      if (date)   q = q.where('date', '==', date).orderBy('time');
+      else        q = q.orderBy('date').orderBy('time');
+
+      if (barber) q = q.where('barber', '==', barber);
+
+      const snap = await q.get();
+
+      if (snap.empty) {
+        resultsDiv.innerHTML = '<p class="text-gray-400">No bookings.</p>';
+        return;
+      }
+
+      const list = h('div', {class:'grid md:grid-cols-2 gap-3'});
+      const csvRows = [];
+
+      snap.forEach(doc => {
+        const b = doc.data();
+        csvRows.push({
+          name: b.name || '',
+          phone: b.phone || '',
+          service: b.service || '',
+          barber: b.barber || '',
+          date: b.date || '',
+          time: b.time || '',
+          id: doc.id
+        });
+
+        const card = h('div', {class:'bg-gray-900 border border-gray-800 rounded-lg p-4'});
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-lg font-semibold">${b.time || ''}</div>
+              <div class="text-sm text-gray-300">${b.date || ''} • ${b.barber || ''}</div>
+            </div>
+            <button class="px-3 py-1 bg-red-600 hover:bg-red-500 rounded text-sm"
+                    data-id="${doc.id}" data-phone="${b.phone || ''}" data-date="${b.date || ''}">
+              Delete
+            </button>
+          </div>
+          <div class="mt-2">
+            <div class="font-medium">${b.name || ''}</div>
+            <div class="text-gray-300">${b.phone || ''}</div>
+            <div class="text-gray-300">${b.service || ''}</div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      resultsDiv.innerHTML = '';
+      resultsDiv.appendChild(list);
+
+      // Wire deletes
+      resultsDiv.querySelectorAll('button[data-id]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    if (!confirm('Delete this booking?')) return;
+
+    const id    = btn.getAttribute('data-id');
+    const phone = (btn.getAttribute('data-phone') || '').replace(/\D/g,'');
+    const date  = btn.getAttribute('data-date') || '';
+
+      await firestore().runTransaction(async (tx) => {
+        const dbx = firestore();
+        // delete booking
+        tx.delete(dbx.collection('bookings').doc(id));
+        // delete per-day opaque index (if present)
+        if (date && phone) {
+          const idxId = await bookingIndexId(date, phone);
+          tx.delete(dbx.collection('bookingIndex').doc(idxId));
+        }
+        // also free the slot if we can infer barber/time from card content
+        // We stored them in the card attributes, so fetch from DOM if available
+        const card = btn.closest('.bg-gray-900');
+        const info = card ? card.querySelector('.text-sm.text-gray-300') : null;
+        // Expected format: `${b.date} - ${b.barber}` on first line and time in title
+        const timeEl = card ? card.querySelector('.text-lg.font-semibold') : null;
+        const time = timeEl ? (timeEl.textContent || '').trim() : '';
+        const barberText = info ? (info.textContent || '') : '';
+        const barberMatch = barberText.split(' - ').pop();
+        const barber = barberMatch ? barberMatch.trim() : '';
+        if (date && barber && time) {
+          const takenId = `${date}_${barber}_${time}`;
+          tx.delete(dbx.collection('takenSlots').doc(takenId));
+        }
+      });
+
+    loadBookings();
+  });
+});
+
+
+      // CSV export
+      exportBtn.onclick = () => {
+        const csv = toCSV(csvRows);
+        const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        const a = h('a', {href:url, download:`bookings-${Date.now()}.csv`});
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      };
+
+    } catch (err) {
+      console.error('Error loading bookings:', err);
+      resultsDiv.innerHTML =
+        '<p class="text-red-400">Error loading bookings. You may need a Firestore index for (date,time).</p>';
+    }
+  }
+
+  // ---------- Clean past bookings ----------
+  async function cleanPastBookings(){
+    if (!confirm('Delete all bookings before today?')) return;
+
+    try {
+      const todayISO = toLocalISO(new Date());
+      const snap = await firestore().collection('bookings').where('date','<',todayISO).get();
+
+      if (snap.empty) {
+        alert('No past bookings to delete.');
+        return;
+      }
+
+      let batch = firestore().batch();
+      let count = 0;
+
+      for (const doc of snap.docs) {
+        const b = doc.data();
+        batch.delete(doc.ref);
+        if (b.date && b.phone) {
+          const phoneDigits = (b.phone || '').replace(/\\D/g,'');
+          const idxId = await bookingIndexId(b.date, phoneDigits);
+          batch.delete(firestore().collection('bookingIndex').doc(idxId));
+        }
+        count++;
+        if (count % 450 === 0) {
+          await batch.commit();
+          batch = firestore().batch();
+        }
+      }
+      await batch.commit();
+
+      alert('Past bookings deleted successfully.');
+      loadBookings();
+    } catch (e) {
+      console.error('Failed to clean past bookings:', e);
+      alert('Failed to clean past bookings.');
+    }
+  }
+
+  // ---------- Wire actions ----------
+  document.getElementById('cleanOlder')?.addEventListener('click', cleanOlderThanSixMonths);
+  loadBtn.addEventListener('click', loadBookings);
+  cleanPast.addEventListener('click', cleanPastBookings);
+
+  // ---------- Subject tools (auth-locked) ----------
+  function lockSubjectTools(locked){
+    if (!subjectTools) return;
+    dsSearch.disabled = locked || !(normalize(dsPhone.value));
+    dsDelete.disabled = locked || !(normalize(dsPhone.value));
+  }
+  function normalize(p){ return (p||'').replace(/\D/g,''); }
+
+  function wireSubjectTools(){
+    if (!subjectTools) return;
+
+    // live enable/disable based on phone input
+    dsPhone.addEventListener('input', () => lockSubjectTools(false));
+
+    dsSearch.onclick = async () => {
+      const phone = normalize(dsPhone.value);
+      if (!phone) return;
+      dsResults.textContent = 'Searching…';
+      try {
+        const snap = await firestore().collection('bookings').where('phone','==', phone).get();
+        if (snap.empty) { dsResults.textContent = 'No bookings found for this phone.'; return; }
+        let html = '';
+        snap.forEach(doc => {
+          const b = doc.data();
+          html += `<div class="mb-2">• ${b.date || ''} ${b.time || ''} — ${b.barber || ''} — ${b.service || ''} (id: ${doc.id})</div>`;
+        });
+        dsResults.innerHTML = html;
+      } catch (e) {
+        console.error(e);
+        dsResults.textContent = 'Search failed.';
+      }
+    };
+
+    dsDelete.onclick = async () => {
+      const phone = normalize(dsPhone.value);
+      if (!phone) return;
+      if (!confirm('Delete ALL bookings and locks for this phone? This cannot be undone.')) return;
+
+      try {
+        const dbx = firestore();
+        const snap = await dbx.collection('bookings').where('phone','==', phone).get();
+        if (snap.empty) { alert('No bookings found for this phone.'); return; }
+
+        let batch = dbx.batch();
+        let count = 0; let deleted = 0;
+
+        for (const doc of snap.docs) {
+          const b = doc.data();
+          batch.delete(doc.ref);
+          deleted++;
+
+          if (b.date) {
+            const phoneDigits = phone; // already digits-only above
+            const idxId = await bookingIndexId(b.date, phoneDigits);
+            batch.delete(dbx.collection('bookingIndex').doc(idxId));
+          }
+
+          count++;
+          if (count >= 450) { await batch.commit(); batch = dbx.batch(); count = 0; }
+        }
+        if (count > 0) await batch.commit();
+
+        alert(`Deleted ${deleted} bookings for ${phone}.`);
+        dsResults.textContent = 'Deleted.';
+        if (typeof loadBookings === 'function') loadBookings();
+      } catch (e) {
+        console.error(e);
+        alert('Delete failed. Check console.');
+      }
+    };
+  }
+
+  // ---------- Clean > 6 months old ----------
+  function toLocalISO2(d){
+    const p = n => (n<10? '0'+n : ''+n);
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  }
+  function sixMonthsAgoISO(){
+    const d = new Date();
+    d.setMonth(d.getMonth() - 6);
+    return toLocalISO2(d);
+  }
+  async function cleanOlderThanSixMonths(){
+    if (!confirm('Delete all bookings older than 6 months (and their locks)?')) return;
+
+    const dbx = firestore();
+    const cutoff = sixMonthsAgoISO();
+
+    try {
+      const snap = await dbx.collection('bookings')
+        .where('date','<', cutoff)
+        .get();
+
+      if (snap.empty) {
+        alert('No bookings older than 6 months.');
+        return;
+      }
+
+      let batch = dbx.batch();
+      let count = 0;
+      let deleted = 0;
+
+      for (const doc of snap.docs) {
+  const b = doc.data();
+  batch.delete(doc.ref);
+  deleted++;
+  if (b.date && b.phone) {
+    const phoneDigits = (b.phone || '').replace(/\D/g, '');
+    const idxId = await bookingIndexId(b.date, phoneDigits);
+    batch.delete(dbx.collection('bookingIndex').doc(idxId));
+  }
+  if (++count >= 450) { await batch.commit(); batch = dbx.batch(); count = 0; }
+}
+      if (count > 0) await batch.commit();
+
+      alert(`Deleted ${deleted} old bookings (and related locks).`);
+      if (typeof loadBookings === 'function') loadBookings();
+    } catch (e) {
+      console.error('Failed to clean >6 months old:', e);
+      alert('Failed to clean >6 months old. Check console for details.');
+    }
+  }
+})();
+</script>
+
+
+
+</body>
+</html>

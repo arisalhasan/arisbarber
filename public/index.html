@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="data:,">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aris Barbershop</title>
+
+  <!-- Project CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Fonts: Manrope (sharp, modern) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- AOS Animation Library (CSS is fine to load; JS gated below) -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+
+<body class="loaded aos-disabled">
+  <!-- ===== Cookie Consent Banner (MOVED INSIDE <body>) ===== -->
+  <div id="cookieBanner" class="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie consent" aria-modal="true">
+    <div class="cookie-text">
+      We use essential cookies to run this site and remember your preferences.
+      See our <a href="/privacy.html">Privacy Policy</a>.
+    </div>
+    <div class="cookie-actions">
+      <button id="cookieAccept" class="btn btn-primary" type="button">Accept</button>
+      <button id="cookieReject" class="btn btn-ghost" type="button">Reject</button>
+    </div>
+  </div>
+  <!-- Optional: small link in footer to re-open settings (already in your footer as #cookieSettingsLink) -->
+<!-- Cookie Settings Modal -->
+<div id="cookieSettings" class="cookie-modal" role="dialog" aria-modal="true" aria-labelledby="cookieSettingsTitle" aria-describedby="cookieSettingsDesc" hidden>
+  <div class="cookie-modal__backdrop" data-close></div>
+  <div class="cookie-modal__dialog" role="document">
+    <button class="cookie-modal__close" type="button" aria-label="Close" data-close>&times;</button>
+    <h2 id="cookieSettingsTitle">Cookie Settings</h2>
+    <p id="cookieSettingsDesc" class="muted" style="margin-top:-6px">
+      We only use essential cookies by default. You can allow non-essential features (like animations) below.
+    </p>
+
+    <form id="cookieSettingsForm" class="cookie-form" novalidate>
+      <label class="cookie-opt">
+        <input type="radio" name="consent" value="accepted">
+        <span>Allow non-essential features (Accept)</span>
+      </label>
+      <label class="cookie-opt">
+        <input type="radio" name="consent" value="rejected">
+        <span>Essential only (Reject)</span>
+      </label>
+
+      <div class="cookie-actions" style="margin-top:14px">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      </div>
+      <p id="dntNote" class="muted" style="margin-top:12px;display:none">
+        Your browser’s Do Not Track is on, so we default to Reject. You can still choose Accept.
+      </p>
+    </form>
+  </div>
+</div>
+
+  <!-- ===== Navbar ===== -->
+  <header>
+    <div class="container nav" data-aos="fade-down">
+      <a class="brand" href="#">
+        <span class="mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"/>
+            <circle cx="6" cy="18" r="3"/>
+            <path d="M20 4L8.12 15.88"/>
+            <path d="M14.47 14.48L20 20"/>
+          </svg>
+        </span>
+        <span class="name">Aris Barbershop</span>
+      </a>
+      <nav>
+        <a class="link" href="#services">Services</a>
+        <a class="link" href="#barbers">Barbers</a>
+        <button class="btn btn-primary" onclick="document.querySelector('#booking').scrollIntoView({behavior:'smooth'})">
+          Book Now
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="grain"></div>
+    <div class="container content">
+      <div class="hero-panel" data-aos="zoom-in" data-aos-delay="80">
+      <h1 data-aos="zoom-in" data-aos-delay="200">Classic Cuts. Modern Vibe.</h1>
+      <p data-aos="fade-up" data-aos-delay="280">
+        Precision fades and clean beard work in the heart of Poli Chrysochous. 
+        Book a 30-minute slot with <strong>Aris 1</strong> or <strong>Aris 2</strong>.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:10px" data-aos="zoom-in-up" data-aos-delay="360">
+        <button class="btn btn-primary" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Book Your Seat</button>
+        <a class="btn btn-ghost" href="#services">See Services</a>
+      </div>
+      </div>
+      <!-- stats removed for a cleaner hero -->
+    </div>
+  </section>
+
+  <!-- ===== Services ===== -->
+  <section id="services" class="section">
+    <div class="container">
+      <h2 data-aos="fade-right">Services & Pricing</h2>
+      <p class="muted" data-aos="fade-right" data-aos-delay="100">Simple prices. Honest work.</p>
+      <div class="grid">
+        <article class="card" data-aos="flip-left" data-aos-delay="100">
+          <h3>Haircut</h3>
+          <p class="muted">Classic & modern styles tailored to you.</p>
+          <div class="price">€10</div>
+        </article>
+        <article class="card" data-aos="flip-left" data-aos-delay="200">
+          <h3>Beard Trim</h3>
+          <p class="muted">Clean lines and shape for a sharp look.</p>
+          <div class="price">€5</div>
+        </article>
+        <article class="card" data-aos="flip-left" data-aos-delay="300">
+          <h3>Combo</h3>
+          <p class="muted">Haircut + Beard Trim — best value.</p>
+          <div class="price">€15</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Barbers ===== -->
+  <section id="barbers" class="section">
+    <div class="container">
+      <h2 data-aos="fade-right">Pick Your Barber</h2>
+      <p class="muted" data-aos="fade-right" data-aos-delay="100">Choose who suits your style. Tap a card to prefill the booking form.</p>
+      <div class="grid barber-grid">
+        <div class="card barber" data-aos="zoom-in" data-aos-delay="100">
+          <img src="images/barber1.png" alt="Aris 1">
+          <div class="barber-info">
+            <h3>Aris 1</h3>
+            <p class="muted">Skin fades · Scissor cuts</p>
+            <button class="btn btn-ghost choose" data-barber="Aris 1">Choose</button>
+          </div>
+        </div>
+        
+        <div class="card barber" data-aos="zoom-in" data-aos-delay="200">
+          <img src="images/barber2.png" alt="Aris 2">
+          <div class="barber-info">
+            <h3>Aris 2</h3>
+            <p class="muted">Classic cuts · Beard styling</p>
+            <button class="btn btn-ghost choose" data-barber="Aris 2">Choose</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Booking ===== -->
+  <section id="booking" class="section">
+    <div class="container booking-wrap">
+      <div class="booking-form-card" data-aos="fade-right">
+        <h2>Book an Appointment</h2>
+        <p class="muted">30-minute slots • Open 09:00–19:00 • Closed Thu & Sun</p>
+        <form id="form">
+          <div class="row">
+            <input type="text" id="name" placeholder="Your Name" required />
+            <input type="tel" id="phone" placeholder="Phone Number" required />
+          </div>
+          <div class="row">
+            <select id="service" required>
+              <option value="">Select Service</option>
+              <option value="Haircut">Haircut (€10)</option>
+              <option value="Beard Trim">Beard Trim (€5)</option>
+              <option value="Haircut + Beard Trim">Haircut + Beard Trim (€15)</option>
+            </select>
+            <select id="barber" required>
+              <option value="">Select Barber</option>
+              <option value="Aris 1">Aris 1</option>
+              <option value="Aris 2">Aris 2</option>
+            </select>
+          </div>
+          <div class="row">
+            <input type="date" id="date" required />
+            <select id="time" required>
+              <option value="">Select Time</option>
+            </select>
+          </div>
+          <!-- Privacy / GDPR acknowledgment -->
+          <label class="gdpr-ack" style="display:flex; gap:10px; align-items:flex-start; margin:8px 0 6px;">
+            <input type="checkbox" id="gdprConsent" required style="margin-top:4px;">
+            <span style="opacity:.95">
+              I have read and agree to the
+              <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.
+            </span>
+          </label>
+          <button id="bookBtn" class="btn btn-primary" type="submit">Submit Booking</button>
+        </form>
+        <p id="message"></p>
+      </div>
+      <div class="info" data-aos="fade-left">
+        <h3 style="margin-top:0">Visit Us</h3>
+        <p><strong>Address:</strong> Cyprus</p>
+        <p><strong>Phone:</strong> +357 99 999999</p>
+        <p class="muted">Arrive 5 minutes early. If you can’t make it, please let us know.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Testimonials ===== -->
+  <section class="section">
+    <div class="container">
+      <h2 data-aos="fade-up">What Clients Say</h2>
+      <div class="marquee" data-aos="fade-up" data-aos-delay="100">
+        <div class="marquee-track">
+          <div class="quote">★★★★★ “Cleanest fade I’ve had.” — Andreas</div>
+          <div class="quote">★★★★★ “Friendly, fast, perfect.” — Maria</div>
+          <div class="quote">★★★★★ “Proper barbershop vibe.” — Stefanos</div>
+          <div class="quote">★★★★★ “Attention to detail is 10/10.” — Alex</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Gallery ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="strip">
+        <img src="images/buzzcut.jpg" alt="" data-aos="zoom-in" data-aos-delay="50">
+        <img src="images/fade.png" alt="" data-aos="zoom-in" data-aos-delay="100">
+        <img src="images/lowfade.png" alt="" data-aos="zoom-in" data-aos-delay="150">
+        <img src="images/lowtaper.png" alt="" data-aos="zoom-in" data-aos-delay="200">
+        <img src="images/midfade.png" alt="" data-aos="zoom-in" data-aos-delay="250">
+        <img src="images/skinfade.png" alt="" data-aos="zoom-in" data-aos-delay="300">
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+ <footer class="site-footer" data-aos="fade-up">
+  <div class="container cols">
+    <!-- Brand -->
+    <div>
+      <div class="brand" style="margin-bottom:10px">
+        <span class="mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+            <path d="M20 4L8.12 15.88"/><path d="M14.47 14.48L20 20"/>
+          </svg>
+        </span>
+        <span class="name">Aris Barbershop</span>
+      </div>
+      <p class="muted">Old-school soul. Fresh cuts daily.</p>
+    </div>
+
+    <!-- Legal -->
+    <div>
+      <h4 style="margin:0 0 8px">Legal</h4>
+      <ul class="footer-list">
+        <li><a href="#" id="cookieSettingsLink" class="footer-link">Cookie Settings</a></li>
+        <li><a href="privacy.html" class="footer-link">Privacy Policy</a></li>
+        <li><a href="#" class="footer-link" data-open="privacy">Data Request (GDPR)</a></li>
+      </ul>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <h4 style="margin:0 0 8px">Quick Links</h4>
+      <ul class="footer-list">
+        <li><a href="#services" class="footer-link">Services</a></li>
+        <li><a href="#barbers" class="footer-link">Barbers</a></li>
+        <li><a href="#booking" class="footer-link">Book</a></li>
+      </ul>
+    </div>
+
+    <!-- Hours -->
+    <div>
+      <h4 style="margin:0 0 8px">Hours</h4>
+      <p class="muted">Mon–Wed, Fri–Sat: 09:00–19:00<br/>Closed Thu & Sun</p>
+    </div>
+  </div>
+</footer>
+
+
+
+  <!-- Barber choose button script -->
+  <script>
+    document.querySelectorAll('.choose').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const sel=document.getElementById('barber');
+        if(sel){ sel.value = btn.dataset.barber; }
+        document.getElementById('booking').scrollIntoView({behavior:'smooth'});
+      });
+    });
+  </script>
+
+  <!-- Firebase (ESSENTIAL for booking; safe to load even if user rejects) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js" defer></script>
+
+  <!-- Your app scripts (ESSENTIAL functionality) -->
+  <script src="firebaseConfig.js" defer></script>
+  <script src="script.js" defer></script>
+
+
+  <!-- ===== Consent Manager ===== -->
+<script>
+(function(){
+  const KEY = 'cookieConsent';
+  const DNT = (navigator.doNotTrack === '1' || window.doNotTrack === '1');
+
+  // Elements (some may be missing; that's fine)
+  const banner = document.getElementById('cookieBanner');
+  const acceptBtn = document.getElementById('cookieAccept');
+  const rejectBtn = document.getElementById('cookieReject');
+  const settingsLink = document.getElementById('cookieSettingsLink');
+  const modal = document.getElementById('cookieSettings');
+  const form  = document.getElementById('cookieSettingsForm');
+  const dntNote = document.getElementById('dntNote');
+
+  // Storage helpers
+  function getConsent(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } }
+  function setConsent(v){ try { localStorage.setItem(KEY, v); } catch(e){} }
+
+  // Banner helpers
+  function showBanner(){ banner && banner.classList.add('is-visible'); }
+  function hideBanner(){ banner && banner.classList.remove('is-visible'); }
+
+  // --- NON-ESSENTIAL LOADER (AOS) ---
+  function loadAOSOnce() {
+    if (window.AOS) {
+      try {
+        AOS.init({
+          offset: 80, duration: 800, easing: 'ease-out-cubic',
+          once: true, mirror: false,
+          disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        });
+      } catch (_) {}
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/aos@2.3.1/dist/aos.js';
+    s.onload = function(){
+      if (window.AOS) {
+        AOS.init({
+          offset: 80, duration: 800, easing: 'ease-out-cubic',
+          once: true, mirror: false,
+          disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        });
+      }
+    };
+    s.onerror = function(){ console.warn('AOS failed to load'); };
+    document.head.appendChild(s);
+  }
+
+  // --- PUBLIC-LIKE API USED BY THE PAGE (now defined!) ---
+  function enableNonEssential(){
+    document.body.classList.remove('aos-disabled');  // allow animations
+    loadAOSOnce();                                    // load/initialize AOS
+  }
+  function disableNonEssential(){
+    document.body.classList.add('aos-disabled');      // show content, no animations
+  }
+
+  // --- Optional: Settings modal wiring (safe if absent) ---
+  let lastFocus = null;
+  function openSettings(){
+    if (!modal) return;
+    lastFocus = document.activeElement;
+    const stored = getConsent() || 'rejected';
+    const radio = form && form.querySelector(`input[name="consent"][value="${stored}"]`);
+    if (radio) radio.checked = true;
+    if (dntNote) dntNote.style.display = DNT ? 'block' : 'none';
+    modal.hidden = false;
+    document.body.classList.add('no-scroll');
+    const first = form && form.querySelector('input[name="consent"]');
+    first && first.focus();
+    document.addEventListener('keydown', onKeydown);
+  }
+  function closeSettings(){
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('no-scroll');
+    document.removeEventListener('keydown', onKeydown);
+    lastFocus && lastFocus.focus();
+  }
+  function onKeydown(e){
+    if (e.key === 'Escape') return closeSettings();
+    if (e.key === 'Tab' && modal){
+      const f = modal.querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  }
+
+  // --- INIT ---
+  document.addEventListener('DOMContentLoaded', () => {
+    // ensure base visibility class is present (if you use it)
+    document.body.classList.add('loaded');
+
+    const stored = getConsent();
+
+    if (!stored){
+      if (DNT) setConsent('rejected');   // respect DNT by default
+      disableNonEssential();
+      showBanner();                      // still show banner so user can choose
+    } else if (stored === 'accepted'){
+      enableNonEssential();              // load AOS on every refresh when accepted
+    } else {
+      disableNonEssential();
+    }
+
+    // Banner buttons
+    acceptBtn && acceptBtn.addEventListener('click', () => {
+      setConsent('accepted'); hideBanner(); enableNonEssential();
+    });
+    rejectBtn && rejectBtn.addEventListener('click', () => {
+      setConsent('rejected'); hideBanner(); disableNonEssential();
+    });
+
+    // Settings link -> open modal (if present)
+    settingsLink && settingsLink.addEventListener('click', (e) => {
+      e.preventDefault(); openSettings();
+    });
+    
+    // Modal events (if present)
+    modal && modal.addEventListener('click', (e) => {
+      if (e.target.matches('[data-close], .cookie-modal__backdrop')) closeSettings();
+    });
+    form && form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const choice = (new FormData(form).get('consent')) || 'rejected';
+      setConsent(choice);
+      if (choice === 'accepted') enableNonEssential(); else disableNonEssential();
+      closeSettings();
+    });
+  });
+})();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const modal   = document.getElementById('dataRequestModal');
+  const form    = document.getElementById('dataRequestForm');
+  const msgEl   = document.getElementById('drMsg');
+
+  function msg(t){ if (msgEl) msgEl.textContent = t || ''; }
+  function show(){ if (modal) modal.style.display = 'block'; }
+  function hide(){ if (modal){ modal.style.display = 'none'; msg(''); form?.reset(); } }
+
+  // Open triggers (can have more than one on the page)
+  document.querySelectorAll('[data-open="privacy"]').forEach(el => {
+    el.addEventListener('click', (e) => { e.preventDefault(); show(); });
+  });
+
+  // Close buttons + click on backdrop
+  document.querySelectorAll('[data-close="privacy"]').forEach(el => {
+    el.addEventListener('click', hide);
+  });
+  modal?.addEventListener('click', (e) => { if (e.target === modal) hide(); });
+
+  // Submit to Firestore
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault(); msg('');
+    const type  = document.getElementById('drType')?.value;
+    const name  = document.getElementById('drName')?.value.trim();
+    const phone = (document.getElementById('drPhone')?.value || '').replace(/\D/g,'');
+    const notes = document.getElementById('drNotes')?.value.trim();
+    const ok    = document.getElementById('drConfirm')?.checked;
+
+    if (!type || !name || !phone || !ok) { msg('Please complete the form.'); return; }
+
+    try {
+      await firebase.firestore().collection('dataRequests').add({
+        type, name, phone, notes,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        status: 'new',
+        source: 'public_form'
+      });
+      msg('Thanks! We’ve received your request.');
+      setTimeout(hide, 1200);
+    } catch (err) {
+      console.error(err);
+      msg('Could not send request. Please try again or email us.');
+    }
+  });
+});
+</script>
+
+
+<!-- Data Request Modal -->
+<div id="dataRequestModal" style="display:none; position:fixed; inset:0; z-index:100000; background:rgba(0,0,0,.6);">
+  <div style="max-width:520px; margin:8vh auto; background:var(--card,#131418); color:var(--ink,#f2ece6); border:1px solid var(--line,rgba(255,255,255,.08)); border-radius:16px; padding:18px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+      <h3 style="margin:0">Privacy &amp; Data Request</h3>
+      <button type="button" data-close="privacy" class="btn btn-ghost" style="padding:6px 10px">Close</button>
+    </div>
+
+    <p class="muted" style="margin-top:0">Use this form to request a copy of your data or ask us to delete it.</p>
+
+    <form id="dataRequestForm" style="display:grid; gap:12px; margin-top:8px;">
+      <select id="drType" required>
+        <option value="">Choose request type</option>
+        <option value="access">Access my data</option>
+        <option value="delete">Delete my data</option>
+      </select>
+      <input type="text" id="drName" placeholder="Your Name" required />
+      <input type="tel" id="drPhone" placeholder="Phone Number used for booking" required />
+      <textarea id="drNotes" rows="3" placeholder="Anything else we should know (optional)"></textarea>
+
+      <label class="confirm-row">
+  <input type="checkbox" id="drConfirm" required>
+  <span>I confirm that I am the owner of this phone number and understand my request may require verification.</span>
+</label>
+
+
+      <button class="btn btn-primary" type="submit">Send Request</button>
+      <p id="drMsg" class="muted" style="margin:0;"></p>
+    </form>
+
+    <p class="muted" style="font-size:.9rem; margin-top:10px;">
+      Prefer email? Write to <a href="mailto:arisbarbershop@gmail.com">arisbarbershopgdpr@gmail.com</a>.
+    </p>
+  </div>
+</div>
+
+       
+
+
+
+  
+</body>
+</html>

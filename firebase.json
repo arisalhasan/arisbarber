@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json","**/.*","**/node_modules/**"],
+    "rewrites": [
+      { "source": "/privacy", "destination": "/privacy.html" },
+      { "source": "/admin",   "destination": "/admin.html" },
+      { "source": "**",       "destination": "/index.html" }
+    ]
+  }
+}

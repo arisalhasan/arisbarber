@@ -2,7 +2,7 @@
 
 // Your Firebase project configuration
 var firebaseConfig = {
-  apiKey: "AIzaSyB2hBhrzmBIDxpMxeet_s6pNdEvIrBcZgU",
+  apiKey: "AIzaSyD9HQaR6N83pHJCqbXSMKNWbBdZ8299huY",
   authDomain: "arisbarbershop-f529c.firebaseapp.com",
   projectId: "arisbarbershop-f529c",
   storageBucket: "arisbarbershop-f529c.firebasestorage.app",

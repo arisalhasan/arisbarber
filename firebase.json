@@ -4,7 +4,7 @@
     "ignore": ["firebase.json","**/.*","**/node_modules/**"],
     "rewrites": [
       { "source": "/privacy", "destination": "/privacy.html" },
-      { "source": "/admin",   "destination": "/admin.html" },
+      { "source": "/admin",   "destination": "/ariscancheckonly.html" },
       { "source": "**",       "destination": "/index.html" }
     ]
   }
